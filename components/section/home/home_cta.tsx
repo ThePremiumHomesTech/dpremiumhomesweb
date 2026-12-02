@@ -20,8 +20,6 @@ type CtaImage = {
 const HOME_BACKGROUND: CtaImage = {
   src: "/home/img/cta-bg.jpg",
   alt: "",
-  // Figma "image" layer, 2032 wide, offset -216.
-  crop: { left: "-24.78%", top: "-0.28%", width: "170.57%", height: "237.26%" },
 };
 const HOME_CARD: CtaImage = { src: "/home/img/cta-base.jpg", alt: "Premium Homes tower surrounded by trees at dusk" };
 
@@ -64,7 +62,7 @@ export function HomeCta({
       {/* Backdrop, drifting against the scroll */}
       <motion.div
         style={{ y: bgY }}
-        className="absolute -z-10 inset-y-[-6%] left-[-13.5%] w-[127%]"
+        className="absolute -z-10 inset-x-0 inset-y-[-6%]"
       >
         <div className="absolute" style={background.crop ?? { inset: 0 }}>
           <Image

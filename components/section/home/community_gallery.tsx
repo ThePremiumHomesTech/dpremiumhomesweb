@@ -31,7 +31,6 @@ const PHOTOS: Photo[] = [
     w: 203,
     h: 232,
     src: "community-a",
-    crop: { left: "-72.42%", top: 0, width: "172.64%", height: "100%" },
     speed: -140,
   },
   {
@@ -39,13 +38,7 @@ const PHOTOS: Photo[] = [
     y: 892,
     w: 173,
     h: 198,
-    src: "community-a",
-    crop: {
-      left: "-153.31%",
-      top: "-93.32%",
-      width: "406.63%",
-      height: "235.53%",
-    },
+    src: "community-b",
     speed: -260,
   },
   {
@@ -53,14 +46,14 @@ const PHOTOS: Photo[] = [
     y: 708,
     w: 189,
     h: 216,
-    src: "community-b",
+    src: "community-c",
     position: "bottom",
     speed: -320,
   },
-  { x: 417, y: 743, w: 256, h: 293, src: "community-c", speed: -200 },
-  { x: -11, y: 816, w: 171, h: 195, src: "community-c", speed: -90 },
-  { x: 221, y: 266, w: 161, h: 184, src: "community-c", speed: -240 },
-  { x: 653, y: 266, w: 286, h: 327, src: "community-d", speed: -120 },
+  { x: 417, y: 743, w: 256, h: 293, src: "community-d", speed: -200 },
+  { x: -11, y: 816, w: 171, h: 195, src: "community-e", speed: -90 },
+  { x: 221, y: 266, w: 161, h: 184, src: "community-f", speed: -240 },
+  { x: 653, y: 266, w: 286, h: 327, src: "community-g", speed: -120 },
 ];
 
 const AMENITIES = [

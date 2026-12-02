@@ -41,24 +41,13 @@ export function HomeAbout() {
             {/* Same shutter as the community collage: bands open top to bottom. */}
             <Shutter className="relative aspect-[473/521] w-full max-w-[473px] lg:absolute lg:inset-x-0 lg:top-[-77px]">
               <Drift amount={40} className="size-full">
-                {/* Figma crops the left half of a wider render (204% width). */}
-                <div
-                  className="absolute"
-                  style={{
-                    left: "-0.14%",
-                    top: "-30.92%",
-                    width: "204.27%",
-                    height: "130.92%",
-                  }}
-                >
-                  <Image
-                    src="/home/img/about-houses.png"
-                    alt="Brownstone townhouses with trees on a corner lot"
-                    fill
-                    sizes="(min-width: 1024px) 970px, (min-width: 768px) 70vw, 180vw"
-                    className="object-cover"
-                  />
-                </div>
+                <Image
+                  src="/home/img/about-houses.jpg"
+                  alt="Aerial view of modern residential tower surrounded by lush greenery"
+                  fill
+                  sizes="(min-width: 1024px) 473px, (min-width: 768px) 38vw, 92vw"
+                  className="object-cover object-center"
+                />
               </Drift>
             </Shutter>
           </div>

@@ -262,21 +262,22 @@ export function normalizeProjectDetail(
   const rawGallery = (
     Array.isArray(raw.gallery_images) ? raw.gallery_images : []
   ) as Array<Partial<ProjectGalleryItem> | string>;
-  const gallery_images: ProjectGalleryItem[] = rawGallery
-    .map((item) => {
-      if (typeof item === "string") {
-        const url = formatAssetUrl(item, "projects");
-        return url ? { title: "Gallery", image: url, img: url } : null;
-      }
+  const gallery_images: ProjectGalleryItem[] = [];
+  for (const item of rawGallery) {
+    if (typeof item === "string") {
+      const url = formatAssetUrl(item, "projects");
+      if (url) gallery_images.push({ title: "Gallery", image: url, img: url });
+    } else if (item && typeof item === "object") {
       const url = formatAssetUrl(item.image || item.img, "projects");
-      if (!url) return null;
-      return {
-        title: item.title || "Gallery",
-        image: url,
-        img: url,
-      };
-    })
-    .filter((item): item is ProjectGalleryItem => item !== null);
+      if (url) {
+        gallery_images.push({
+          title: item.title || "Gallery",
+          image: url,
+          img: url,
+        });
+      }
+    }
+  }
 
   // Collect nearby locations (with optional distance & landmark image)
   const rawNearby = (
@@ -286,21 +287,26 @@ export function normalizeProjectDetail(
         ? raw.nearby_places
         : []
   ) as Array<Partial<ProjectNearbyLocation> | string>;
-  const nearby_locations: ProjectNearbyLocation[] = rawNearby
-    .map((item) => {
-      if (typeof item === "string") {
-        return item.trim() ? { name: item.trim() } : null;
-      }
-      const url = item.image || item.img ? formatAssetUrl(item.image || item.img, "projects") : undefined;
-      return {
+  const nearby_locations: ProjectNearbyLocation[] = [];
+  for (const item of rawNearby) {
+    if (typeof item === "string") {
+      const name = item.trim();
+      if (name) nearby_locations.push({ name });
+    } else if (item && typeof item === "object") {
+      const url =
+        item.image || item.img
+          ? formatAssetUrl(item.image || item.img, "projects")
+          : undefined;
+      const entry: ProjectNearbyLocation = {
         name: item.name || "",
-        distance: item.distance || null,
-        type: item.type || null,
+        distance: item.distance ?? null,
+        type: item.type ?? null,
         image: url || undefined,
         img: url || undefined,
       };
-    })
-    .filter((item): item is ProjectNearbyLocation => item !== null && Boolean(item.name || item.image));
+      if (entry.name || entry.image) nearby_locations.push(entry);
+    }
+  }
 
   const amenities_image = raw.amenities_image
     ? formatAssetUrl(raw.amenities_image as string, "projects")

@@ -13,8 +13,9 @@ interface SpecificationSectionProps {
 }
 
 export function SpecificationSection({ project }: SpecificationSectionProps) {
-  // Prioritize project.image2 or unit floor plan for specification blueprint
+  // Prioritize ERP amenities/specification image, then project.image2 or unit floor plan
   const blueprintImage =
+    project.amenities_image ||
     project.image2 ||
     project.units?.[0]?.floor_plan_image ||
     project.images?.[1] ||

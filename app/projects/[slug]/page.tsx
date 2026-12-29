@@ -87,6 +87,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           images={project.images}
           projectName={project.name}
           amenities={project.amenities}
+          galleryImages={project.gallery_images}
         />
 
         {/* Section 6: See What's Around The Home */}

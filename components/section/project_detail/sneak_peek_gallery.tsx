@@ -5,11 +5,12 @@ import { useState } from "react";
 import { Expand, X } from "lucide-react";
 import { Appear, Shutter } from "@/components/ui/motion";
 import { Eyebrow, Heading } from "@/components/ui/primitives";
-import type { ProjectAmenity } from "@/lib/projects";
+import type { ProjectAmenity, ProjectGalleryItem } from "@/lib/projects";
 
 interface SneakPeekGalleryProps {
   images?: string[];
   amenities?: ProjectAmenity[];
+  galleryImages?: ProjectGalleryItem[];
   projectName?: string;
 }
 
@@ -30,19 +31,23 @@ const SLOTS = [
 export function SneakPeekGallery({
   images = [],
   amenities = [],
+  galleryImages = [],
   projectName = "Residence",
 }: SneakPeekGalleryProps) {
   const [activeModalImage, setActiveModalImage] = useState<string | null>(null);
 
   const galleryItems = SLOTS.map((slot, idx) => {
+    const galleryItem = galleryImages[idx];
     const amenity = amenities[idx];
     const apiImg =
+      galleryItem?.image ||
+      galleryItem?.img ||
       amenity?.image ||
       amenity?.img ||
       (images.length > 0 ? images[idx % images.length] : "");
     return {
-      id: `${slot.defaultTitle}-${idx}`,
-      title: amenity?.name || slot.defaultTitle,
+      id: `${galleryItem?.title || slot.defaultTitle}-${idx}`,
+      title: galleryItem?.title || amenity?.name || slot.defaultTitle,
       image: apiImg || slot.defaultImage,
       w: slot.w,
       h: slot.h,

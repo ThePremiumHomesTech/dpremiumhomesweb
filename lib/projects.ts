@@ -126,7 +126,7 @@ export function normalizeProject(
 export async function getProjects(): Promise<ProjectData[]> {
   try {
     const res = await fetch(`${API_BASE}/projects`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 60 },
     });
 
     if (!res.ok) {
@@ -155,6 +155,20 @@ export async function getProjects(): Promise<ProjectData[]> {
 export interface ProjectAmenity {
   id: number;
   name: string;
+  image?: string;
+  img?: string;
+}
+
+export interface ProjectGalleryItem {
+  title: string;
+  image: string;
+  img?: string;
+}
+
+export interface ProjectNearbyLocation {
+  name: string;
+  distance?: string | null;
+  type?: string | null;
   image?: string;
   img?: string;
 }
@@ -190,6 +204,10 @@ export interface ProjectDetail extends ProjectData {
   convention?: number;
   service_charge_per_emi?: string;
   amenities: ProjectAmenity[];
+  amenities_image?: string;
+  gallery_images: ProjectGalleryItem[];
+  nearby_locations: ProjectNearbyLocation[];
+  nearby_places: ProjectNearbyLocation[];
   units: ProjectUnit[];
   project_map_location?: string;
   map_link?: string;
@@ -239,6 +257,54 @@ export function normalizeProjectDetail(
     image: formatAssetUrl(a.image || a.img, "amenities"),
     img: formatAssetUrl(a.img || a.image, "amenities"),
   }));
+
+  // Collect project gallery images (for Sneak Peek section)
+  const rawGallery = (
+    Array.isArray(raw.gallery_images) ? raw.gallery_images : []
+  ) as Array<Partial<ProjectGalleryItem> | string>;
+  const gallery_images: ProjectGalleryItem[] = rawGallery
+    .map((item) => {
+      if (typeof item === "string") {
+        const url = formatAssetUrl(item, "projects");
+        return url ? { title: "Gallery", image: url, img: url } : null;
+      }
+      const url = formatAssetUrl(item.image || item.img, "projects");
+      if (!url) return null;
+      return {
+        title: item.title || "Gallery",
+        image: url,
+        img: url,
+      };
+    })
+    .filter((item): item is ProjectGalleryItem => item !== null);
+
+  // Collect nearby locations (with optional distance & landmark image)
+  const rawNearby = (
+    Array.isArray(raw.nearby_locations) && raw.nearby_locations.length > 0
+      ? raw.nearby_locations
+      : Array.isArray(raw.nearby_places)
+        ? raw.nearby_places
+        : []
+  ) as Array<Partial<ProjectNearbyLocation> | string>;
+  const nearby_locations: ProjectNearbyLocation[] = rawNearby
+    .map((item) => {
+      if (typeof item === "string") {
+        return item.trim() ? { name: item.trim() } : null;
+      }
+      const url = item.image || item.img ? formatAssetUrl(item.image || item.img, "projects") : undefined;
+      return {
+        name: item.name || "",
+        distance: item.distance || null,
+        type: item.type || null,
+        image: url || undefined,
+        img: url || undefined,
+      };
+    })
+    .filter((item): item is ProjectNearbyLocation => item !== null && Boolean(item.name || item.image));
+
+  const amenities_image = raw.amenities_image
+    ? formatAssetUrl(raw.amenities_image as string, "projects")
+    : undefined;
 
   // Collect units / floor plans
   const rawUnits = (
@@ -293,6 +359,10 @@ export function normalizeProjectDetail(
       ? String(raw.service_charge_per_emi)
       : undefined,
     amenities,
+    amenities_image,
+    gallery_images,
+    nearby_locations,
+    nearby_places: nearby_locations,
     units,
     project_map_location: extractLocationString(
       raw.project_map_location,
@@ -329,7 +399,7 @@ export async function getProjectBySlug(
     // list endpoint carries the real share count, so it is fetched alongside.
     const [res, listedProjects] = await Promise.all([
       fetch(`${API_BASE}/projects/${encodeURIComponent(cleanSlug)}`, {
-        next: { revalidate: 3600 },
+        next: { revalidate: 60 },
       }),
       getProjects(),
     ]);
@@ -376,7 +446,7 @@ export async function getProjectById(
     const res = await fetch(
       `${API_BASE}/projects/get-property-by-id/?id=${numericId}`,
       {
-        next: { revalidate: 3600 },
+        next: { revalidate: 60 },
       },
     );
 

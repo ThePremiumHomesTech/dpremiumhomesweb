@@ -21,6 +21,7 @@ interface AroundTheHomeProps {
 type CategoryTab = {
   id: string | number;
   name: string;
+  distance?: string | null;
   image?: string;
   fallbackIcon: LucideIcon;
 };
@@ -35,8 +36,18 @@ const DEFAULT_TABS: CategoryTab[] = [
 export function AroundTheHome({ project }: AroundTheHomeProps) {
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const tabs: CategoryTab[] =
-    project.amenities && project.amenities.length > 0
+  const hasNearbyLocations =
+    Array.isArray(project.nearby_locations) && project.nearby_locations.length > 0;
+
+  const tabs: CategoryTab[] = hasNearbyLocations
+    ? project.nearby_locations.map((loc, idx) => ({
+        id: `${loc.name}-${idx}`,
+        name: loc.name,
+        distance: loc.distance,
+        image: loc.image || loc.img,
+        fallbackIcon: DEFAULT_TABS[idx % DEFAULT_TABS.length].fallbackIcon,
+      }))
+    : project.amenities && project.amenities.length > 0
       ? project.amenities.map((a, idx) => ({
           id: a.id || idx,
           name: a.name,
@@ -45,7 +56,11 @@ export function AroundTheHome({ project }: AroundTheHomeProps) {
         }))
       : DEFAULT_TABS;
 
-  const mapSrc = project.map_image || "/image/progress/Group.svg";
+  const activeTab = tabs[activeIdx];
+  const mapSrc =
+    (hasNearbyLocations && activeTab?.image) ||
+    project.map_image ||
+    "/image/progress/Group.svg";
 
   return (
     <section
@@ -115,14 +130,26 @@ export function AroundTheHome({ project }: AroundTheHomeProps) {
                       </span>
                     )}
 
-                    <span
-                      className={cn(
-                        "trim min-w-0 break-words font-display font-medium capitalize",
-                        active ? "text-white" : "text-ink",
+                    <span className="flex min-w-0 flex-col">
+                      <span
+                        className={cn(
+                          "trim min-w-0 break-words font-display font-medium capitalize",
+                          active ? "text-white" : "text-ink",
+                        )}
+                        style={{ fontSize: fluid(24, 16), lineHeight: 1.3 }}
+                      >
+                        {tab.name}
+                      </span>
+                      {tab.distance && (
+                        <span
+                          className={cn(
+                            "mt-0.5 text-[12px] font-medium sm:text-[13px]",
+                            active ? "text-white/80" : "text-ink/60",
+                          )}
+                        >
+                          {tab.distance}
+                        </span>
                       )}
-                      style={{ fontSize: fluid(24, 16), lineHeight: 1.3 }}
-                    >
-                      {tab.name}
                     </span>
                   </button>
                 </Appear>

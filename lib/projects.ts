@@ -126,7 +126,7 @@ export function normalizeProject(
 export async function getProjects(): Promise<ProjectData[]> {
   try {
     const res = await fetch(`${API_BASE}/projects`, {
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
 
     if (!res.ok) {
@@ -205,6 +205,8 @@ export interface ProjectDetail extends ProjectData {
   service_charge_per_emi?: string;
   amenities: ProjectAmenity[];
   amenities_image?: string;
+  specification_image?: string;
+  get_in_touch_image?: string;
   gallery_images: ProjectGalleryItem[];
   nearby_locations: ProjectNearbyLocation[];
   nearby_places: ProjectNearbyLocation[];
@@ -311,6 +313,12 @@ export function normalizeProjectDetail(
   const amenities_image = raw.amenities_image
     ? formatAssetUrl(raw.amenities_image as string, "projects")
     : undefined;
+  const specification_image = raw.specification_image
+    ? formatAssetUrl(raw.specification_image as string, "projects")
+    : undefined;
+  const get_in_touch_image = raw.get_in_touch_image
+    ? formatAssetUrl(raw.get_in_touch_image as string, "projects")
+    : undefined;
 
   // Collect units / floor plans
   const rawUnits = (
@@ -366,6 +374,8 @@ export function normalizeProjectDetail(
       : undefined,
     amenities,
     amenities_image,
+    specification_image,
+    get_in_touch_image,
     gallery_images,
     nearby_locations,
     nearby_places: nearby_locations,
@@ -405,7 +415,7 @@ export async function getProjectBySlug(
     // list endpoint carries the real share count, so it is fetched alongside.
     const [res, listedProjects] = await Promise.all([
       fetch(`${API_BASE}/projects/${encodeURIComponent(cleanSlug)}`, {
-        next: { revalidate: 60 },
+        cache: "no-store",
       }),
       getProjects(),
     ]);
@@ -452,7 +462,7 @@ export async function getProjectById(
     const res = await fetch(
       `${API_BASE}/projects/get-property-by-id/?id=${numericId}`,
       {
-        next: { revalidate: 60 },
+        cache: "no-store",
       },
     );
 

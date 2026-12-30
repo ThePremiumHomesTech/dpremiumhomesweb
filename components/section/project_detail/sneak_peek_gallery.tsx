@@ -28,6 +28,16 @@ const SLOTS = [
   { defaultTitle: "Park", defaultImage: "/image/gelary/Frame 2147229737.png", w: 200, h: 247 },
 ];
 
+const SIZE_PROFILES: Record<number, Array<{ w: number; h: number }>> = {
+  1: [{ w: 400, h: 495 }],
+  2: [{ w: 340, h: 420 }, { w: 340, h: 420 }],
+  3: [{ w: 300, h: 371 }, { w: 400, h: 495 }, { w: 300, h: 371 }],
+  4: [{ w: 260, h: 322 }, { w: 360, h: 445 }, { w: 360, h: 445 }, { w: 260, h: 322 }],
+  5: [{ w: 260, h: 322 }, { w: 300, h: 371 }, { w: 400, h: 495 }, { w: 300, h: 371 }, { w: 260, h: 322 }],
+  6: [{ w: 220, h: 272 }, { w: 260, h: 322 }, { w: 360, h: 445 }, { w: 360, h: 445 }, { w: 260, h: 322 }, { w: 220, h: 272 }],
+  7: [{ w: 200, h: 247 }, { w: 260, h: 322 }, { w: 300, h: 371 }, { w: 400, h: 495 }, { w: 300, h: 371 }, { w: 260, h: 322 }, { w: 200, h: 247 }],
+};
+
 export function SneakPeekGallery({
   images = [],
   amenities = [],
@@ -36,23 +46,32 @@ export function SneakPeekGallery({
 }: SneakPeekGalleryProps) {
   const [activeModalImage, setActiveModalImage] = useState<string | null>(null);
 
-  const galleryItems = SLOTS.map((slot, idx) => {
-    const galleryItem = galleryImages[idx];
-    const amenity = amenities[idx];
-    const apiImg =
-      galleryItem?.image ||
-      galleryItem?.img ||
-      amenity?.image ||
-      amenity?.img ||
-      (images.length > 0 ? images[idx % images.length] : "");
-    return {
-      id: `${galleryItem?.title || slot.defaultTitle}-${idx}`,
-      title: galleryItem?.title || amenity?.name || slot.defaultTitle,
-      image: apiImg || slot.defaultImage,
-      w: slot.w,
-      h: slot.h,
-    };
-  });
+  const sourceItems =
+    galleryImages.length > 0
+      ? galleryImages.map((g, idx) => ({
+          id: `gallery-${g.title}-${idx}`,
+          title: g.title || "Gallery",
+          image: g.image || g.img || "",
+        })).filter((item) => Boolean(item.image))
+      : amenities.length > 0
+        ? amenities.map((a, idx) => ({
+            id: `amenity-${a.id || idx}`,
+            title: a.name || "Amenity",
+            image: a.image || a.img || (images.length > 0 ? images[idx % images.length] : ""),
+          })).filter((item) => Boolean(item.image))
+        : SLOTS.map((slot, idx) => ({
+            id: `${slot.defaultTitle}-${idx}`,
+            title: slot.defaultTitle,
+            image: (images.length > 0 ? images[idx % images.length] : "") || slot.defaultImage,
+          }));
+
+  const cappedItems = sourceItems.slice(0, 7);
+  const profile = SIZE_PROFILES[cappedItems.length] || SIZE_PROFILES[7];
+  const galleryItems = cappedItems.map((item, idx) => ({
+    ...item,
+    w: profile[idx]?.w ?? 260,
+    h: profile[idx]?.h ?? 322,
+  }));
 
   return (
     <section
@@ -72,8 +91,8 @@ export function SneakPeekGallery({
       {/* Full-bleed staggered gallery strip */}
       <div className="mx-auto flex w-full max-w-[2112px] items-center justify-center gap-3 px-2 sm:gap-5 lg:gap-8">
         {galleryItems.map((item, idx) => {
-          // Outer two slots hide on small screens so the 5 inner cards stay legible on mobile/tablet
-          const hideOnMobile = idx === 0 || idx === galleryItems.length - 1;
+          // Outer two slots hide on small screens only when 6–7 cards are shown
+          const hideOnMobile = galleryItems.length >= 6 && (idx === 0 || idx === galleryItems.length - 1);
           return (
             <figure
               key={item.id}

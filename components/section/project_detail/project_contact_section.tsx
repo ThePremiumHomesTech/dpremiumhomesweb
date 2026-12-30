@@ -27,7 +27,7 @@ export function ProjectContactSection({ project }: ProjectContactSectionProps) {
   const contactLocation = project.location || CONTACT.office.join("\n");
   const contactPhone = project.contact_phone || "+971 54 308 6000";
   const contactEmail = project.contact_email || CONTACT.email.label;
-  const sideImage = "/image/prediction/predictionBg.png";
+  const sideImage = project.get_in_touch_image || "/image/prediction/predictionBg.png";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -57,13 +57,13 @@ export function SneakPeekGallery({
         ? amenities.map((a, idx) => ({
             id: `amenity-${a.id || idx}`,
             title: a.name || "Amenity",
-            image: a.image || a.img || (images.length > 0 ? images[idx % images.length] : ""),
+            image: a.image || a.img || "",
           })).filter((item) => Boolean(item.image))
-        : SLOTS.map((slot, idx) => ({
-            id: `${slot.defaultTitle}-${idx}`,
-            title: slot.defaultTitle,
-            image: (images.length > 0 ? images[idx % images.length] : "") || slot.defaultImage,
-          }));
+        : [];
+
+  if (sourceItems.length === 0) {
+    return null;
+  }
 
   const cappedItems = sourceItems.slice(0, 7);
   const profile = SIZE_PROFILES[cappedItems.length] || SIZE_PROFILES[7];

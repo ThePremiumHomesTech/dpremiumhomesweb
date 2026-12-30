@@ -23,55 +23,28 @@ export function SpecificationSection({ project }: SpecificationSectionProps) {
     project.image ||
     "/image/projects/projectsHero.png";
 
-  const specsList = [
-    {
-      label: "Building Type",
-      value: project.building_type || "B+G+8",
-    },
-    {
-      label: "Total Share",
-      value:
-        project.total_share !== undefined && project.total_share !== null
-          ? project.total_share
-          : 16,
-    },
-    {
-      label: "Unit Per Floor",
-      value:
-        project.unit_per_floor !== undefined && project.unit_per_floor !== null
-          ? project.unit_per_floor
-          : 2,
-    },
-    {
-      label: "Front Road",
-      value: project.front_road || 25,
-    },
-    {
-      label: "Passenger Lift",
-      value:
-        project.passenger_lift !== undefined && project.passenger_lift !== null
-          ? project.passenger_lift
-          : 1,
-    },
-    {
-      label: "Electricity Backup",
-      value:
-        project.electricity_backup !== undefined
-          ? project.electricity_backup
-            ? "Yes"
-            : "No"
-          : "Yes",
-    },
-    {
-      label: "Car Parking",
-      value:
-        project.car_parking !== undefined
-          ? project.car_parking
-            ? "Yes"
-            : "No"
-          : "Yes",
-    },
-  ];
+  const specsList: Array<{ label: string; value: string | number }> = [];
+  if (project.building_type) {
+    specsList.push({ label: "Building Type", value: project.building_type });
+  }
+  if (project.total_share !== undefined && project.total_share !== null && project.total_share > 0) {
+    specsList.push({ label: "Total Share", value: project.total_share });
+  }
+  if (project.unit_per_floor !== undefined && project.unit_per_floor !== null && project.unit_per_floor > 0) {
+    specsList.push({ label: "Unit Per Floor", value: project.unit_per_floor });
+  }
+  if (project.front_road) {
+    specsList.push({ label: "Front Road", value: project.front_road });
+  }
+  if (project.passenger_lift !== undefined && project.passenger_lift !== null && project.passenger_lift > 0) {
+    specsList.push({ label: "Passenger Lift", value: project.passenger_lift });
+  }
+  if (project.electricity_backup !== undefined && project.electricity_backup !== null) {
+    specsList.push({ label: "Electricity Backup", value: project.electricity_backup ? "Yes" : "No" });
+  }
+  if (project.car_parking !== undefined && project.car_parking !== null) {
+    specsList.push({ label: "Car Parking", value: project.car_parking ? "Yes" : "No" });
+  }
 
   return (
     <section

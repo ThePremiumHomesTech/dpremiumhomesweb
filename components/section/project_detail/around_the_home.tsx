@@ -38,6 +38,8 @@ export function AroundTheHome({ project }: AroundTheHomeProps) {
 
   const hasNearbyLocations =
     Array.isArray(project.nearby_locations) && project.nearby_locations.length > 0;
+  const hasAmenities =
+    Array.isArray(project.amenities) && project.amenities.length > 0;
 
   const tabs: CategoryTab[] = hasNearbyLocations
     ? project.nearby_locations.map((loc, idx) => ({
@@ -47,20 +49,24 @@ export function AroundTheHome({ project }: AroundTheHomeProps) {
         image: loc.image || loc.img,
         fallbackIcon: DEFAULT_TABS[idx % DEFAULT_TABS.length].fallbackIcon,
       }))
-    : project.amenities && project.amenities.length > 0
+    : hasAmenities
       ? project.amenities.map((a, idx) => ({
           id: a.id || idx,
           name: a.name,
           image: a.image || a.img,
           fallbackIcon: DEFAULT_TABS[idx % DEFAULT_TABS.length].fallbackIcon,
         }))
-      : DEFAULT_TABS;
+      : [];
 
   const activeTab = tabs[activeIdx];
   const mapSrc =
     (hasNearbyLocations && activeTab?.image) ||
     project.map_image ||
-    "/image/progress/Group.svg";
+    "";
+
+  if (!mapSrc && tabs.length === 0) {
+    return null;
+  }
 
   return (
     <section
@@ -78,17 +84,20 @@ export function AroundTheHome({ project }: AroundTheHomeProps) {
 
         {/* Map & Category Tabs Block (1440 × 777) */}
         <div className="flex flex-col gap-6">
-          <Shutter className="relative aspect-[1440/641] w-full bg-warm">
-            <Image
-              src={mapSrc}
-              alt={`${project.name} Location Map`}
-              fill
-              sizes="(max-width: 1440px) 100vw, 1440px"
-              className="object-cover object-center"
-            />
-          </Shutter>
+          {mapSrc && (
+            <Shutter className="relative aspect-[1440/641] w-full bg-warm">
+              <Image
+                src={mapSrc}
+                alt={`${project.name} Location Map`}
+                fill
+                sizes="(max-width: 1440px) 100vw, 1440px"
+                className="object-cover object-center"
+              />
+            </Shutter>
+          )}
 
           {/* Figma Category Tabs (354 × 112 each, 8px gap, #E6E6E6 border, active #054B3C) */}
+          {tabs.length > 0 && (
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             {tabs.map((tab, idx) => {
               const active = idx === activeIdx;
@@ -156,6 +165,7 @@ export function AroundTheHome({ project }: AroundTheHomeProps) {
               );
             })}
           </div>
+          )}
         </div>
       </div>
     </section>
